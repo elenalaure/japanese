@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#D94336" />
+  <meta name="description" content="Japanese — Apprenez 5 mots japonais utilisés au quotidien au Japon chaque jour, avec rappel quotidien et rattrapage automatique." />
+  <title>Japanese — 5 mots japonais par jour</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">日</div>
+        <div>
+          <h1 class="brand-name">Japanese</h1>
+          <p class="brand-sub" id="header-date">5 mots du quotidien au Japon</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="streak-pill" title="Jours consécutifs complétés">
+          <span class="streak-icon">🔥</span>
+          <span id="streak-count">0</span>
+        </div>
+        <button class="icon-btn" id="btn-notify-quick" title="Activer / Tester le rappel quotidien" aria-label="Rappel quotidien">
+          🔔
+        </button>
+        <button class="icon-btn" id="btn-theme" title="Changer de thème" aria-label="Changer de thème">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- TAB 1 : AUJOURD'HUI -->
+      <section id="view-today" class="view active" aria-labelledby="tab-today">
+        <!-- Bannière de message / rappel quotidien -->
+        <div id="daily-banner" class="daily-banner">
+          <div class="banner-icon" id="banner-icon">🔔</div>
+          <div class="banner-body">
+            <div class="banner-title" id="banner-title">Rappel du jour</div>
+            <p class="banner-text" id="banner-text">
+              C'est l'heure de découvrir tes 5 mots japonais du jour !
+            </p>
+          </div>
+          <button class="btn btn-sm btn-ghost" id="btn-enable-notif-banner" hidden>
+            Activer les alertes
+          </button>
+        </div>
+
+        <!-- Résumé & Progression du jour -->
+        <div class="summary-card">
+          <div class="summary-top">
+            <div>
+              <h2 class="section-title">Mots du jour</h2>
+              <p class="summary-breakdown" id="summary-breakdown">
+                5 mots aujourd'hui
+              </p>
+            </div>
+            <div class="progress-badge" id="progress-badge">0 / 5</div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-wrap">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="summary-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-start-quiz">
+              ✨ Quiz rapide
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btn-toggle-romaji">
+              Afficher rōmaji : Oui
+            </button>
+          </div>
+        </div>
+
+        <!-- Liste des mots du jour (+ rattrapages éventuels) -->
+        <div id="word-list" class="word-list" aria-live="polite"></div>
+      </section>
+
+      <!-- TAB 2 : CARNET (MOTS APPRIS) -->
+      <section id="view-notebook" class="view" aria-labelledby="tab-notebook">
+        <div class="notebook-header">
+          <div>
+            <h2 class="section-title">Mon carnet</h2>
+            <p class="muted-text" id="notebook-count">0 mot appris pour l'instant</p>
+          </div>
+        </div>
+
+        <div class="search-bar">
+          <input type="search" id="notebook-search" placeholder="Rechercher un mot (français, rōmaji, japonais)..." aria-label="Rechercher dans le carnet" />
+          <select id="notebook-category" aria-label="Filtrer par catégorie">
+            <option value="all">Toutes catégories</option>
+          </select>
+        </div>
+
+        <div id="notebook-list" class="notebook-list"></div>
+      </section>
+
+      <!-- TAB 3 : PARAMÈTRES & RAPPELS -->
+      <section id="view-settings" class="view" aria-labelledby="tab-settings">
+        <h2 class="section-title">Rappels & Paramètres</h2>
+
+        <!-- Carte Rappel quotidien -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div>
+              <h3>Message de rappel quotidien</h3>
+              <p class="muted-text">Reçois chaque jour un message pour te rappeler de faire tes mots du jour.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-reminder-enabled" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <label for="setting-reminder-time">Heure du rappel</label>
+            <input type="time" id="setting-reminder-time" value="09:00" />
+          </div>
+
+          <div class="setting-row">
+            <span>Statut des notifications navigateur</span>
+            <span class="status-pill" id="notif-status-pill">Non activées</span>
+          </div>
+
+          <div class="settings-btn-group">
+            <button class="btn btn-primary" id="btn-request-notif">
+              🔔 Activer les notifications
+            </button>
+            <button class="btn btn-secondary" id="btn-test-notif">
+              Envoyer un message test
+            </button>
+          </div>
+
+          <div class="calendar-tip">
+            <p class="muted-text">
+              💡 Astuce : pour recevoir ton rappel même quand le navigateur est fermé, ajoute-le à ton calendrier (iOS, Android, Google, Outlook) :
+            </p>
+            <button class="btn btn-ghost btn-sm" id="btn-download-ics">
+              📅 Télécharger le rappel quotidien (.ics)
+            </button>
+          </div>
+        </div>
+
+        <!-- Carte Simulation / Test du rattrapage -->
+        <div class="settings-card">
+          <h3>Tester le rattrapage des jours loupés</h3>
+          <p class="muted-text">
+            Chaque jour loupé ajoute automatiquement ses 5 mots aux 5 mots du jour suivant. Tu peux simuler un changement de jour ici pour tester la mécanique immédiatement.
+          </p>
+          <div class="sim-info" id="sim-info">
+            Date active : <strong id="sim-current-date"></strong>
+          </div>
+          <div class="settings-btn-group">
+            <button class="btn btn-secondary" id="btn-sim-next-day">
+              ⏭️ Passer au jour suivant (+1 jour)
+            </button>
+            <button class="btn btn-secondary" id="btn-sim-missed-day">
+              📆 Simuler 1 jour loupé (+2 jours)
+            </button>
+          </div>
+          <div class="settings-btn-group" style="margin-top: 10px;">
+            <button class="btn btn-danger-ghost btn-sm" id="btn-reset-app">
+              🗑️ Réinitialiser toute la progression
+            </button>
+          </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="settings-card">
+          <h3>Tes statistiques</h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-value" id="stat-learned">0</div>
+              <div class="stat-label">Mots appris</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="stat-days">0</div>
+              <div class="stat-label">Jours complétés</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="stat-streak">0</div>
+              <div class="stat-label">Série actuelle</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button class="nav-btn active" id="tab-today" data-tab="today">
+        <span class="nav-icon">🌸</span>
+        <span class="nav-label">Aujourd'hui</span>
+        <span class="nav-badge" id="nav-badge-remaining" hidden>5</span>
+      </button>
+      <button class="nav-btn" id="tab-notebook" data-tab="notebook">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">Carnet</span>
+      </button>
+      <button class="nav-btn" id="tab-settings" data-tab="settings">
+        <span class="nav-icon">🔔</span>
+        <span class="nav-label">Rappels</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL QUIZ -->
+  <div id="quiz-modal" class="modal-backdrop" hidden aria-modal="true" role="dialog" aria-labelledby="quiz-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="quiz-title">Quiz des mots du jour</h3>
+        <button class="icon-btn" id="btn-close-quiz" aria-label="Fermer le quiz">✕</button>
+      </div>
+      <div id="quiz-body" class="quiz-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="./words.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
